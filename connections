@@ -1,0 +1,47 @@
+1. ESP32 to L298N motor driver
+ESP32 pin	L298N pin
+GPIO 26	IN1
+GPIO 27	IN2
+GPIO 14	IN3
+GPIO 13	IN4
+GPIO 25	ENA
+GPIO 33	ENB
+GND	GND
+
+Important: Remove the ENA and ENB jumpers when using GPIO25 and GPIO33 for speed control.
+2. Motors to L298N
+Motor	L298N output
+Left motor	OUT1, OUT2
+Right motor	OUT3, OUT4
+
+If a motor rotates in the opposite direction, swap its two output wires.
+3. Battery to L298N and buck converter
+Connection	Wire
+Battery positive	Switch 1 input
+Switch 1 output	L298N +12V
+Switch 1 output	Buck IN+
+Battery negative	L298N GND
+Battery negative	Buck IN−
+
+4. Buck converter to ESP32 and servo
+Set buck output to 5V first
+Buck converter	Connection
+OUT+	Switch 2 input
+Switch 2 output	ESP32 5V/VIN
+Switch 2 output	Servo red
+OUT−	ESP32 GND
+OUT−	Servo brown/black
+
+5. Servo connections
+Servo wire	Connection
+Red	Regulated 5V
+Brown/Black	GND
+
+6. Important safety checks
+- All grounds must be connected together.
+- Set the buck converter to exactly 5V using a multimeter before connecting ESP32 or servo.
+- Never connect motor current through the breadboard.
+- Do not connect external buck 5V to the L298N 5V pin.
+- Turn off power before changing wires.
+- Check your battery voltage and ensure it is within the L298N motor supply rating.
+Orange/Yellow	ESP32 GPIO 32
