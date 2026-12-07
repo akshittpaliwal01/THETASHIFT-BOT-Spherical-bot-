@@ -2,7 +2,7 @@
 
 ## ESP32-Based Bluetooth-Controlled Robot
 
-Roshan Thetabot is a two-wheel-drive robotics project built using ESP32, an L298N motor driver, two DC geared motors and an independently controlled servo mechanism.
+Thetabot is a two-wheel-drive robotics project built using ESP32, an L298N motor driver, two DC geared motors and an independently controlled servo mechanism.
 
 The robot uses Bluetooth Classic connectivity for wireless movement and pendulum control.
 
