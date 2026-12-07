@@ -1,0 +1,11 @@
+1. Components required
+Component	Quantity
+ESP32 DevKit V1	1
+L298N motor driver	1
+DC geared motors	2
+Servo motor	1
+Battery pack suitable for your motors	1
+LM2596 buck converter	1
+Power switches	2
+Jumper wires	As required
+Robot chassis and wheels	1 set
