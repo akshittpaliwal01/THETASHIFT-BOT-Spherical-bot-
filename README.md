@@ -1,181 +1,78 @@
+# THETABOT 🤖
 
-#include "BluetoothSerial.h"
-#include <ESP32Servo.h>
+## ESP32-Based Bluetooth-Controlled Robot
 
-BluetoothSerial SerialBT;
-Servo pendulumServo;
+Roshan Thetabot is a two-wheel-drive robotics project built using ESP32, an L298N motor driver, two DC geared motors and an independently controlled servo mechanism.
 
-// L298N motor driver pins
-#define IN1 26
-#define IN2 27
-#define IN3 14
-#define IN4 13
-#define ENA 25
-#define ENB 33
+The robot uses Bluetooth Classic connectivity for wireless movement and pendulum control.
 
-// Servo signal pin
-#define SERVO_PIN 32
+### Features
+- Bluetooth wireless control
+- Forward and backward movement
+- Left and right turning
+- Independent servo-controlled pendulum
+- Adjustable motor speed
+- Motor safety timeout
+- ESP32-based embedded control
 
-int motorSpeed = 200;
-int servoAngle = 90;
+### Hardware Components
+- ESP32 DevKit V1
+- L298N Motor Driver
+- 2 DC Geared Motors
+- Servo Motor
+- LM2596 Buck Converter
+- Battery Pack
+- Power Switches
+- Robot Chassis
 
-unsigned long lastCommandTime = 0;
-const unsigned long safetyTimeout = 700;
+### Software
+- Arduino IDE
+- ESP32 Arduino Core
+- ESP32Servo Library
+- Bluetooth Classic Serial
 
-// Motor control function
-void setMotor(int en, int inA, int inB, int power) {
-  power = constrain(power, -255, 255);
+### Bluetooth Name
+`roshan thetabot`
 
-  if (power > 0) {
-    digitalWrite(inA, HIGH);
-    digitalWrite(inB, LOW);
-  }
-  else if (power < 0) {
-    digitalWrite(inA, LOW);
-    digitalWrite(inB, HIGH);
-  }
-  else {
-    digitalWrite(inA, LOW);
-    digitalWrite(inB, LOW);
-  }
+### Bluetooth Commands
+| Command | Function |
+|---|---|
+| F | Forward |
+| B | Backward |
+| L | Left |
+| R | Right |
+| S | Stop |
+| Q | Pendulum Left |
+| E | Pendulum Right |
+| C | Pendulum Center |
+| 1–4 | Motor Speed |
 
-  analogWrite(en, abs(power));
-}
+### Pin Configuration
+| ESP32 | L298N |
+|---|---|
+| GPIO26 | IN1 |
+| GPIO27 | IN2 |
+| GPIO14 | IN3 |
+| GPIO13 | IN4 |
+| GPIO25 | ENA |
+| GPIO33 | ENB |
+| GND | GND |
 
-// Stop both motors
-void stopMotors() {
-  setMotor(ENA, IN1, IN2, 0);
-  setMotor(ENB, IN3, IN4, 0);
-}
+Servo signal: GPIO32.
 
-// Forward
-void forward() {
-  setMotor(ENA, IN1, IN2, motorSpeed);
-  setMotor(ENB, IN3, IN4, motorSpeed);
-}
+### How to Run
+1. Install the ESP32 board package in Arduino IDE.
+2. Install the ESP32Servo library.
+3. Connect the hardware according to the wiring diagram.
+4. Upload `roshan_thetabot.ino`.
+5. Pair your phone with `roshan thetabot`.
+6. Connect through a Bluetooth Classic serial controller app.
+7. Send the corresponding movement commands.
 
-// Backward
-void backward() {
-  setMotor(ENA, IN1, IN2, -motorSpeed);
-  setMotor(ENB, IN3, IN4, -motorSpeed);
-}
+### Safety
+Test the robot with wheels lifted before driving. Verify motor polarity, battery voltage and regulated 5V supply before operation.
 
-// Turn left
-void turnLeft() {
-  setMotor(ENA, IN1, IN2, -motorSpeed);
-  setMotor(ENB, IN3, IN4, motorSpeed);
-}
+### Project
+Developed as part of a student robotics and technology project.
 
-// Turn right
-void turnRight() {
-  setMotor(ENA, IN1, IN2, motorSpeed);
-  setMotor(ENB, IN3, IN4, -motorSpeed);
-}
-
-void setup() {
-  Serial.begin(115200);
-
-  pinMode(IN1, OUTPUT);
-  pinMode(IN2, OUTPUT);
-  pinMode(IN3, OUTPUT);
-  pinMode(IN4, OUTPUT);
-  pinMode(ENA, OUTPUT);
-  pinMode(ENB, OUTPUT);
-
-  stopMotors();
-
-  // Servo initialization
-  myServoSetup();
-
-  // Bluetooth initialization
-  SerialBT.begin(" thetabot");
-
-  Serial.println(" Thetabot is ready!");
-  Serial.println("Bluetooth: roshan thetabot");
-}
-
-void myServoSetup() {
-  pendulumServo.setPeriodHertz(50);
-  pendulumServo.attach(SERVO_PIN, 500, 2400);
-  pendulumServo.write(servoAngle);
-}
-
-void loop() {
-
-  while (SerialBT.available()) {
-    char command = SerialBT.read();
-
-    if (command == '\n' || command == '\r') {
-      continue;
-    }
-
-    command = toupper(command);
-    lastCommandTime = millis();
-
-    switch (command) {
-
-      case 'F':
-        forward();
-        break;
-
-      case 'B':
-        backward();
-        break;
-
-      case 'L':
-        turnLeft();
-        break;
-
-      case 'R':
-        turnRight();
-        break;
-
-      case 'S':
-        stopMotors();
-        break;
-
-      // Pendulum left
-      case 'Q':
-        servoAngle = max(0, servoAngle - 10);
-        pendulumServo.write(servoAngle);
-        break;
-
-      // Pendulum right
-      case 'E':
-        servoAngle = min(180, servoAngle + 10);
-        pendulumServo.write(servoAngle);
-        break;
-
-      // Pendulum center
-      case 'C':
-        servoAngle = 90;
-        pendulumServo.write(servoAngle);
-        break;
-
-      // Motor speed settings
-      case '1':
-        motorSpeed = 100;
-        break;
-
-      case '2':
-        motorSpeed = 150;
-        break;
-
-      case '3':
-        motorSpeed = 200;
-        break;
-
-      case '4':
-        motorSpeed = 255;
-        break;
-    }
-
-    Serial.print("Command: ");
-    Serial.println(command);
-  }
-
-  // Safety timeout: stop motors if commands stop arriving
-  if (millis() - lastCommandTime > safetyTimeout) {
-    stopMotors();
-  }
-}
+**Author:** Akshit Paliwal
